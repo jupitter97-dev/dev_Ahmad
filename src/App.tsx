@@ -35,23 +35,22 @@ function createAudioContext(
   }
 }
 
+function sanitizeApiKey(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const cleaned = raw.trim().replace(/^['"]+|['"]+$/g, '').trim();
+  if (!cleaned || cleaned === 'MY_GEMINI_API_KEY') return '';
+  return cleaned;
+}
+
 function resolveStaticApiKey(): string {
-  const viteGeminiKey = import.meta.env?.VITE_GEMINI_API_KEY;
-  if (
-    typeof viteGeminiKey === 'string' &&
-    viteGeminiKey.trim() &&
-    viteGeminiKey.trim() !== 'MY_GEMINI_API_KEY'
-  ) {
-    return viteGeminiKey.trim();
+  const viteGeminiKey = sanitizeApiKey(import.meta.env.VITE_GEMINI_API_KEY);
+  if (viteGeminiKey) {
+    return viteGeminiKey;
   }
 
-  const viteApiKey = import.meta.env?.VITE_API_KEY;
-  if (
-    typeof viteApiKey === 'string' &&
-    viteApiKey.trim() &&
-    viteApiKey.trim() !== 'MY_GEMINI_API_KEY'
-  ) {
-    return viteApiKey.trim();
+  const viteApiKey = sanitizeApiKey(import.meta.env.VITE_API_KEY);
+  if (viteApiKey) {
+    return viteApiKey;
   }
 
   return '';

@@ -19,7 +19,10 @@ export default defineConfig(({mode}) => {
       env.API_KEY ||
       process.env.API_KEY ||
       ''
-    ).trim();
+    )
+      .trim()
+      .replace(/^['"]+|['"]+$/g, '')
+      .trim();
     if (fallbackKey && fallbackKey !== 'MY_GEMINI_API_KEY') {
       process.env.VITE_GEMINI_API_KEY = fallbackKey;
     }
